@@ -291,6 +291,7 @@ class Health(BotTestCase):
 class Restart(BotTestCase):
     def test_no_kalshi_add_on_stays_quiet(self):
         calls = []
+        self.patch(updates, "SYSTEMD_DIR", self.tmp)
 
         def run(cmd, **kw):
             calls.append((cmd, kw))
@@ -344,3 +345,19 @@ class CopyConfig(BotTestCase):
         self.patch(updates, "ROOT", self.tmp)
         for bad in ("../../etc", "lb-XYZ", None, 7):
             self.assertNotIn("Queued", updates.queue("copy-config", "the dashboard", config=bad, now=NOON_SAT, start=lambda: self.fail("started")), bad)
+
+    def test_removed_fetch_units_are_stopped_and_deleted(self):
+        calls = []
+        for u in updates.RETIRED_UNITS:
+            open(os.path.join(self.tmp, u), "w").close()
+        open(os.path.join(self.tmp, "charles.service"), "w").close()
+        gone = updates.retire_units(self.tmp, run=lambda cmd, **kw: calls.append(cmd))
+        self.assertEqual(gone, list(updates.RETIRED_UNITS))
+        self.assertEqual(sorted(os.listdir(self.tmp)), ["charles.service"])
+        self.assertIn(["systemctl", "disable", "--now", "charles-fetch.service"], calls)
+        self.assertEqual(calls[-1], ["systemctl", "daemon-reload"])
+
+    def test_nothing_to_retire_runs_nothing(self):
+        calls = []
+        self.assertEqual(updates.retire_units(self.tmp, run=lambda cmd, **kw: calls.append(cmd)), [])
+        self.assertEqual(calls, [])

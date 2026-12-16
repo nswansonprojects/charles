@@ -335,35 +335,3 @@ class WhyCounts(BotTestCase):
         finally:
             srv.shutdown()
             server._hits.clear()
-
-
-class WatchFeed(BotTestCase):
-    """The website's "Watch Charles trade": a public cut of this server's Fetch, never its results."""
-    def live(self, **kw):
-        d = {"product": "BTC-USD", "now": 1000.0, "price": 70000.0, "bid": 69999.0, "ask": 70001.0, "bars": [[t, 1, 2, 0, 1, 5] for t in range(200)],
-             "tape": [{"t": 999.0, "p": 70000.0, "q": 0.1, "side": "buy", "extra": 1}] * 40, "book": {"pos": None, "cash": 1012.0, "value": 1012.0},
-             "pnl": {"total": 12.0}, "events": [{"kind": "sell", "ts": 900.0, "price": 70100.0, "pnl": 12.0, "say": "Sold for a gain of $12.00."}],
-             "watching": "The trend is up. I am waiting for a dip of 0.2% more.", "watch": {"numbers": {"level": 69800.0}}}
-        d.update(kw)
-        return d
-
-    def test_no_results_ever(self):
-        from leaderboard import watch
-        v = watch.public_view(self.live(), 1001.0)
-        text = json.dumps(v)
-        for leak in ("pnl", "cash", "value", "gain", "12.0", "say"):
-            self.assertNotIn(leak, text)
-        self.assertEqual((len(v["bars"]), len(v["tape"]), v["moves"]), (90, 30, [{"kind": "sell", "ts": 900.0, "price": 70100.0}]))
-        self.assertEqual(v["watching"], "The trend is up. I am waiting for a dip of 0.2% more.")
-
-    def test_holding_hides_the_open_trade(self):
-        from leaderboard import watch
-        v = watch.public_view(self.live(book={"pos": {"qty": 1}}, watching="Up 0.4% on this trade. Target 70,300."), 1001.0)
-        self.assertEqual((v["holding"], v["watching"]), (True, "Fetch is holding bitcoin and waiting for its target or its stop."))
-
-    def test_stale_or_missing_is_off(self):
-        from leaderboard import watch
-        self.assertIsNone(watch.public_view(self.live(), 1000.0 + watch.STALE + 1))
-        self.assertIsNone(watch.public_view({}, 1000.0))
-        watch._cache["at"] = 0
-        self.assertIsNone(watch.current(os.path.join(self.tmp, "none.json"), 5.0))

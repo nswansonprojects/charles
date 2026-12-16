@@ -59,7 +59,7 @@
           <span class="lb-gist">${esc(gist(r.settings))}${r.copies ? ` · ${r.copies} cop${r.copies === 1 ? "y" : "ies"}` : ""}</span></div>
         ${spark(r.spark, r.return_pct) || "<span></span>"}
         <div class="lb-ret"><b class="${cls(r.return_pct)}">${pct(r.return_pct, 1)}</b><small>worst ${pct(r.max_drop_pct, 1)}</small></div>
-        <button class="btn small${r.rank <= 3 ? " primary" : ""}" type="button" data-copy-id="${esc(r.id)}" aria-label="Copy ${esc(r.name)}">Copy</button></li>`).join("")
+        <button class="btn small" type="button" data-copy-id="${esc(r.id)}" aria-label="Copy ${esc(r.name)}">Copy</button></li>`).join("")
       : `<li class="lb-empty">Nobody has enough days to rank ${RANGE_WORD[range]} yet.</li>`;
     document.querySelectorAll(".lb-row").forEach(el => el.onclick = () => openCopy(el.dataset.id));
     const W = B.warming || [];

@@ -7,7 +7,6 @@ leaderboard/server.py — the public leaderboard API (and, for the preview, the 
     GET  /api/leaderboard/mine?pubkey=…  the entries one install has submitted
     POST /api/leaderboard/submit         {"payload": {...}, "sig": "..."} signed by the install's key
     POST /api/leaderboard/withdraw       same, for one entry it owns
-    GET  /api/watch                      this server's Charles Fetch, live and read-only, without results (watch.py)
     POST /api/why                        the website's one-tap "What stopped you?": a count per answer (why.py)
     GET  /api/challenges                 this month's challenge, the next one, the finished ones (challenges.py)
     GET  /api/challenges/<id>/results.csv  a challenge's results as open data, with no names and no keys
@@ -37,7 +36,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from leaderboard import challenges, common, house, sim, watch, why  # noqa: E402
+from leaderboard import challenges, common, house, sim, why  # noqa: E402
 
 log = logging.getLogger(__name__)
 
@@ -299,9 +298,6 @@ class Handler(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(query).items()}
         if path.startswith("/api/") and not allowed("read", self._addr(), time.time()):
             return self._json(429, {"ok": False, "message": "slow down"})
-        if path == "/api/watch":
-            v = watch.current()
-            return self._json(200, v or {"off": True})
         if path == "/api/leaderboard":
             bot, rng = q.get("bot", "stocks"), q.get("range", "week")
             if bot not in common.BOTS or rng not in RANGES:

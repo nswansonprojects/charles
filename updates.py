@@ -366,7 +366,28 @@ def run_tests():
         raise UpdateError("The tests failed on this version: " + (r.stderr.strip().splitlines() or ["no output"])[-1][:200])
 
 
+SYSTEMD_DIR = os.environ.get("CHARLES_SYSTEMD_DIR", "/etc/systemd/system")
+RETIRED_UNITS = ("charles-fetch.service", "charles-fetch-stocks.service")   # Fetch was removed in v1.13.1: its engine is gone
+
+
+def retire_units(systemd_dir: str | None = None, run=None) -> list[str]:
+    """Stop and remove the units of a removed feature, so a server that had it on doesn't keep restarting a missing file.
+    Their data stays. Returns the units removed."""
+    systemd_dir, run = systemd_dir or SYSTEMD_DIR, run or subprocess.run
+    gone = [u for u in RETIRED_UNITS if os.path.exists(os.path.join(systemd_dir, u))]
+    for u in gone:
+        run(["systemctl", "disable", "--now", u], check=False, timeout=60, capture_output=True)
+        try:
+            os.remove(os.path.join(systemd_dir, u))
+        except OSError:
+            pass
+    if gone:
+        run(["systemctl", "daemon-reload"], check=False, timeout=60, capture_output=True)
+    return gone
+
+
 def restart():
+    retire_units()
     subprocess.run(["systemctl", "restart", *SERVICES], check=True, timeout=120)
     subprocess.run(["systemctl", "try-restart", "kalshi-web"], check=False, timeout=60, capture_output=True)    # an add-on most installs don't have
 

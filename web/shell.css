@@ -29,12 +29,13 @@ header.shell .status .dot.warn { background: #ffd166; box-shadow: 0 0 0 3px rgba
 header.shell .ibtn { color: rgba(255, 255, 255, .88); }
 header.shell .ibtn:hover, header.shell .ibtn.on { color: #fff; background: rgba(255, 255, 255, .16); }
 .ibtn[hidden] { display: none; }
+@media (max-width: 859px) { header.shell .ibtn { width: 40px; height: 40px; } header.shell .status { height: 40px; } }   /* 40px tap targets on a phone (audit phase 2) */
 
 /* phones: a tab bar along the bottom */
 .appnav { position: fixed; z-index: 8; left: 0; right: 0; bottom: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
   background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: saturate(1.6) blur(16px); -webkit-backdrop-filter: saturate(1.6) blur(16px);
   border-top: 1px solid var(--border); padding: 6px 2px calc(6px + env(safe-area-inset-bottom)); }
-.appnav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px; color: var(--muted); text-decoration: none; font: 500 10.5px var(--sans); letter-spacing: .005em; }
+.appnav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px; color: var(--muted); text-decoration: none; font: 500 11px var(--sans); letter-spacing: .005em; }
 .appnav a svg { width: 22px; height: 22px; }
 .appnav a { border-radius: 12px; margin: 0 2px; }
 .appnav a.on { color: var(--accent); font-weight: 600; background: var(--accent-soft); }
@@ -51,7 +52,7 @@ header.shell .ibtn:hover, header.shell .ibtn.on { color: #fff; background: rgba(
   .topnav a:hover { color: #fff; background: rgba(255, 255, 255, .13); }
   .topnav a.on, .topnav a.on:hover { color: var(--bar, #1f6ad1); background: #fff; }
 }
-/* six tabs (Fetch on) fit a narrow computer screen too: tighter tabs and logo spacing until 1100 px */
+/* six tabs fit a narrow computer screen too: tighter tabs and logo spacing until 1100 px */
 @media (min-width: 860px) and (max-width: 1099px) {
   header.shell .bar { gap: 6px; padding: 8px 16px; }
   header.shell .brand { margin-right: 6px; padding-right: 12px; }
@@ -134,7 +135,7 @@ body.evil .logo .ear-in { fill: #7f1d1d; stroke: #7f1d1d; }
 
 /* alerts: the pop-up cards and the list behind the bell (web/alerts.js) */
 .bell { position: relative; }
-.bell-n { position: absolute; top: 3px; right: 2px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 8px; background: var(--critical); color: #fff; border: 2px solid var(--surface); box-sizing: content-box; display: grid; place-items: center; font: 600 9.5px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.bell-n { position: absolute; top: 3px; right: 2px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 8px; background: var(--critical); color: #fff; border: 2px solid var(--surface); box-sizing: content-box; display: grid; place-items: center; font: 600 10px/1 var(--sans); font-variant-numeric: tabular-nums; }
 .bell-n[hidden] { display: none; }
 /* The bubble: one line, inside the header bar (alerts.js measures the free stretch), so it never lies on a card. */
 .toasts { position: absolute; z-index: 2; top: 0; bottom: 0; display: flex; align-items: center; justify-content: flex-end; pointer-events: none; }

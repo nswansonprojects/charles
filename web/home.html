@@ -150,7 +150,7 @@ function renderSetup() {
     row(s.keys, 1, "Connect your Alpaca keys", s.keys ? "Connected. It trades with practice money." : "A free paper account is all Charles needs.", s.keys ? "" : `<a class="btn small primary" href="/settings#keys">Connect</a>`) +
     row(s.plan, 2, "Choose your plan", s.plan ? "Saved. Change it whenever." : "Keep the default, set it yourself, or copy someone.",
       `<a class="btn small${s.keys && !s.plan ? " primary" : ""}" href="/stocks#plan">Set it yourself</a><a class="btn small" href="/leaderboard">Copy someone</a>`) +
-    (add.length ? row(false, 3, "Add another bot", "Optional, and practice money too.", add.map(a => `<a class="btn small" href="/settings#addon-${esc(a.id)}">${esc(a.name)}</a>`).join("")) : "");
+    (add.length ? row(false, 3, "Add another bot", "Optional, practice money too. Each one takes one command on your server.", add.map(a => `<a class="btn small" href="/settings#addon-${esc(a.id)}">${esc(a.name)}</a>`).join("")) : "");
   const hide = $("setup-hide");
   if (hide) hide.onclick = () => { try { localStorage.setItem(SETUP_OFF, "1"); } catch (e) {} renderSetup(); renderBots(); };
 }
@@ -221,7 +221,7 @@ function moneyChip() {
   window.tradingLive = live;
   c.className = "chip " + (live ? "live" : "practice");
   c.textContent = live ? ((D.trading || {}).hold ? "Live: on hold" : "Stocks: real money") : "Practice money";
-  c.title = live ? "Live trading is on for stocks (charles-live). Crypto, Kalshi and Fetch are practice money." : "Paper accounts: no real dollars move";
+  c.title = live ? "Live trading is on for stocks (charles-live). Crypto and Kalshi are practice money." : "Paper accounts: no real dollars move";
   $("t-earn").querySelector(".eyebrow").textContent = live ? "Real money earned" : "Earned so far";
 }
 async function load() {
